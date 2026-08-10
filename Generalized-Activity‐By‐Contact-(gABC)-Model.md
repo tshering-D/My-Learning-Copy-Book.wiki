@@ -6,7 +6,7 @@
 
 ## 1. The problem this model is trying to solve
 
-Every gene in your genome has a promoter (the "on switch" right next to the gene), but genes are also controlled from a distance by **enhancers** — stretches of DNA that can sit tens of thousands to millions of base pairs away and still boost a gene's expression. The DNA folds back on itself in 3D space so that a faraway enhancer can physically touch the promoter it regulates.
+Every gene in your genome has a promoter (the "on switch" right next to the gene), but genes are also controlled from a distance by **enhancers**, stretches of DNA that can sit tens of thousands to millions of base pairs away and still boost a gene's expression. The DNA folds back on itself in 3D space so that a faraway enhancer can physically touch the promoter it regulates.
 
 The hard problem in genomics is: **given a list of possible enhancers and a list of genes, how do you know which enhancer controls which gene?** A gene often has several candidate enhancers nearby, and one enhancer can sit near several genes. You need a scoring system to rank which enhancer–gene pairs are the real regulatory links.
 
