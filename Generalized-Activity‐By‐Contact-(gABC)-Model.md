@@ -25,7 +25,7 @@ So for every enhancer *r* and every candidate gene *g* near it, you multiply:
 - **Activity of the enhancer (A_r)**; a number representing how "on" that enhancer is
 - **Contact frequency (C_r,g)**; a number representing how often that enhancer physically touches gene g's promoter
 
-And then you compare this product to the same product summed over **all** the other enhancers that could plausibly regulate that same gene (all enhancers within a defined window around the gene, called *R_g*). This turns it into a relative score — basically "what fraction of gene g's total regulatory input comes from enhancer r?"
+And then you compare this product to the same product summed over **all** the other enhancers that could plausibly regulate that same gene (all enhancers within a defined window around the gene, called *R_g*). This turns it into a relative score, basically "what fraction of gene g's total regulatory input comes from enhancer r?"
 
 **The original ABC formula:**
 
@@ -143,7 +143,7 @@ The paper doesn't invent a new contact metric, it uses the same Hi-C-derived con
 4. A small **pseudocount** is added to every contact value (so that a true-zero measurement doesn't remove a candidate enhancer from consideration entirely — see the Supplementary Material referenced in the paper for the exact pseudocount value used).
 5. When true Hi-C data for the exact cell type isn't available, two backup options are used instead:
    - An **average Hi-C matrix** built by Fulco et al. from averaging measurements across 10 different cell types
-   - A purely distance-based estimate from the **fractal globule model**, which just assumes contact probability is proportional to the inverse of the linear genomic distance between the two regions (no actual experimental Hi-C data needed at all) — this is the strategy scE2G (the 2026 follow-up paper) later adopted exclusively, since single-cell Hi-C data essentially doesn't exist.
+   - A purely distance-based estimate from the **fractal globule model**, which just assumes contact probability is proportional to the inverse of the linear genomic distance between the two regions (no actual experimental Hi-C data needed at all), this is the strategy scE2G (the 2026 follow-up paper) later adopted exclusively, since single-cell Hi-C data essentially doesn't exist.
 
 ---
 
@@ -153,7 +153,7 @@ The activity term isn't some abstract number either, it's a normalized sequencin
 
 - For **DNase-seq**, **ATAC-seq**, or **H3K27ac ChIP-seq**, you count how many sequencing reads from that assay fall inside the candidate enhancer region.
 - When **two assays are combined** (as in the original ABC model's default setup), the activity is the **geometric mean** of the two normalized read counts (e.g., geometric mean of DNase-seq reads and H3K27ac ChIP-seq reads in that region).
-- This paper's major practical finding (see Section 9 below) is that using **just one assay** — DNase-seq or ATAC-seq alone — gives nearly the same accuracy as using two assays combined, which matters enormously for single-cell data where measuring two modalities in the same cell is extremely difficult.
+- This paper's major practical finding (see Section 9 below) is that using **just one assay**; DNase-seq or ATAC-seq alone, gives nearly the same accuracy as using two assays combined, which matters enormously for single-cell data where measuring two modalities in the same cell is extremely difficult.
 
 ---
 
@@ -186,7 +186,7 @@ So this whole formula says: *for each open region near gene g, take its TF affin
 
 **(b) gABC-based summarization (the more sophisticated version, used once enhancer-gene links have already been called with gABC):**
 
-Regions very close to the TSS (**≤ 2,500 base pairs**) are always automatically included regardless of their gABC score, because the paper notes (citing Schmidt et al. 2019) that promoter-proximal regions are highly informative for gene expression regulation on their own — you don't want to accidentally throw them away just because their calculated activity/contact score happened to be low. For these close regions, the same exponential decay scaling (with d_0 = 5,000 bp) as above is applied to the plain activity A_r.
+Regions very close to the TSS (**≤ 2,500 base pairs**) are always automatically included regardless of their gABC score, because the paper notes (citing Schmidt et al. 2019) that promoter-proximal regions are highly informative for gene expression regulation on their own, you don't want to accidentally throw them away just because their calculated activity/contact score happened to be low. For these close regions, the same exponential decay scaling (with d_0 = 5,000 bp) as above is applied to the plain activity A_r.
 
 For everything **beyond 2,500 bp**, instead of the distance-decay function, the model uses the **gene-specific relative activity A_r,g** calculated earlier (Section 4), since at this point you already have a proper gABC-informed measure of how much of that region's activity is really "aimed at" this particular gene, so you don't need the simpler distance-decay approximation anymore.
 
@@ -222,7 +222,7 @@ This is the primary, most rigorous test of whether gABC actually identifies real
 | Schraivogel et al. 2020 | Targeted Perturb-seq (TAP-seq), 2 chromosomes only | 9,093 | 69 |
 | Fulco et al. 2019 | CRISPRi-FlowFISH + collected external data | 3,999 | 158 |
 
-Notice how small the "valid" fraction is in every dataset (roughly 1–4% of tested pairs are true positives) — this is a classic **class-imbalance problem**, which is exactly why the paper reports **AUPRC (Area Under the Precision-Recall Curve)** rather than plain accuracy: AUPRC is the standard metric for imbalanced classification problems because it focuses on how well the model ranks the rare positive cases above the many negatives, rather than being dominated by how well it identifies the (easy, plentiful) negatives.
+Notice how small the "valid" fraction is in every dataset (roughly 1–4% of tested pairs are true positives), this is a classic **class-imbalance problem**, which is exactly why the paper reports **AUPRC (Area Under the Precision-Recall Curve)** rather than plain accuracy: AUPRC is the standard metric for imbalanced classification problems because it focuses on how well the model ranks the rare positive cases above the many negatives, rather than being dominated by how well it identifies the (easy, plentiful) negatives.
 
 **Four different ways of measuring enhancer activity were tested for each dataset:**
 1. DNase-seq alone
@@ -261,7 +261,7 @@ Using the averaged (10-cell-type) Hi-C matrix instead of K562-specific Hi-C, the
 
 ### Where exactly does gABC win over ABC?
 
-The authors dug deeper into the largest dataset (Gasperini) to understand the *mechanism* of gABC's improvement, and found: the original ABC model tends to call **more false-positive target genes specifically for enhancers that have very high activity** — exactly the failure mode gABC's gene-sharing correction was designed to fix, since a highly active enhancer near several genes was previously "double-counted" (or "N-times-counted") in the original formula. There was also a small subset of enhancers sitting in gene-dense regions where gABC actually called *more* false positives than plain ABC — so the fix isn't universally perfect, but the trade-off favors gABC overall.
+The authors dug deeper into the largest dataset (Gasperini) to understand the *mechanism* of gABC's improvement, and found: the original ABC model tends to call **more false-positive target genes specifically for enhancers that have very high activity** — exactly the failure mode gABC's gene-sharing correction was designed to fix, since a highly active enhancer near several genes was previously "double-counted" (or "N-times-counted") in the original formula. There was also a small subset of enhancers sitting in gene-dense regions where gABC actually called *more* false positives than plain ABC, so the fix isn't universally perfect, but the trade-off favors gABC overall.
 
 ### Comparison against Enformer (a deep learning baseline)
 
@@ -292,14 +292,14 @@ This is the "proof of concept" showing gABC actually works usefully on real sing
 
 **Dataset used:** Single-nucleus ATAC-seq (snATAC-seq) and single-nucleus RNA-seq (snRNA-seq) from human heart tissue, from Hocker et al. 2021, spanning **8 distinct cell type clusters** (including atrial cardiomyocytes [aCM], ventricular cardiomyocytes [vCM], endothelial cells [EC], fibroblasts [FB], macrophages [MAC], lymphocytes [LC], adipocytes [AD], and nervous cells [NR]).
 
-**Contact data:** Since single-cell Hi-C at this scale isn't practically available, they instead used **H3K27ac HiChIP data** from human left ventricle tissue (Anene-Nzelu et al. 2020), a bulk chromatin contact measurement shared across all the different cell type clusters — combined with each cell type's own snATAC-seq-derived activity measurements.
+**Contact data:** Since single-cell Hi-C at this scale isn't practically available, they instead used **H3K27ac HiChIP data** from human left ventricle tissue (Anene-Nzelu et al. 2020), a bulk chromatin contact measurement shared across all the different cell type clusters, combined with each cell type's own snATAC-seq-derived activity measurements.
 
 **Scale of the results:**
 - **286,777 total candidate enhancer regions** were pooled across all cell types
 - On average, **408,846 gABC-scored interactions** were predicted per cell type (standard deviation ≈ 12,200)
 - Roughly **23.6%** of a given cell type's interactions were shared across every other cell type (i.e., "universal"/constitutive interactions)
 - Each cell type also had its own **unique interactions** not found in any other cell type, though this varied a lot: on average about **11.6%** of a cell type's interactions were unique to it (standard deviation ≈ 5.1%)
-- The largest overlap between exactly two cell types was between atrial and ventricular cardiomyocytes (aCM and vCM) — biologically sensible, since these are closely related cell types — sharing **39,707 interactions**
+- The largest overlap between exactly two cell types was between atrial and ventricular cardiomyocytes (aCM and vCM), biologically sensible, since these are closely related cell types — sharing **39,707 interactions**
 - On average, each expressed gene (defined as TPM ≥ 0.5) had a median of **4.75 assigned enhancers** (standard deviation ≈ 0.43) across cell types
 
 ### Sub-benchmark: Comparison against co-accessibility analysis (Cicero)
@@ -315,8 +315,8 @@ Using the STARE pipeline (Section 8), the authors trained gene expression predic
 **Results (average Pearson correlation across cell types):**
 - gABC (using H3K27ac HiChIP contact data): **μ ≈ 0.563**, the best-performing approach
 - gABC (using the averaged Hi-C matrix instead of HiChIP): **μ ≈ 0.556**, nearly as good, showing the choice of contact data source matters less than having gABC's gene-sharing correction at all
-- Plain (regular) ABC score: **μ ≈ 0.538** — noticeably lower than either gABC variant
-- Co-accessibility (Cicero) based interactions: **μ ≈ 0.505** — the worst-performing method tested
+- Plain (regular) ABC score: **μ ≈ 0.538**, noticeably lower than either gABC variant
+- Co-accessibility (Cicero) based interactions: **μ ≈ 0.505**, gave the lowest score
 
 A **Mann-Whitney U test** (a non-parametric test for comparing two independent groups) was used to assess statistical significance of these differences, with a significance threshold of p ≤ 0.05.
 
@@ -327,12 +327,12 @@ They also tested a **500 kb search window** instead of the default (since the co
 The authors specifically defined "cell-type-specific" (CS) genes as those with expression **z-score ≥ 2** across cell types (meaning notably higher expression in one cell type than the average) and **TPM ≥ 0.5** (meaning meaningfully expressed at all, not just background noise). On average, **1,404 genes** per cell type met this CS definition (standard deviation ≈ 582).
 
 Compared to non-CS genes, they found (all differences tested at p ≤ 0.05 using Mann-Whitney U test):
-- CS genes had **more assigned enhancers** than non-CS genes in nearly every cell type (all except lymphocytes/LC) — matching a similar finding from the original Fulco et al. 2019 paper, that tissue-specific genes tend to have more enhancers than "housekeeping"/ubiquitously expressed genes
+- CS genes had **more assigned enhancers** than non-CS genes in nearly every cell type (all except lymphocytes/LC), matching a similar finding from the original Fulco et al. 2019 paper, that tissue-specific genes tend to have more enhancers than "housekeeping"/ubiquitously expressed genes
 - CS genes had a **higher percentage of unique (cell-type-specific) interactions** — meaning a larger fraction of their assigned enhancers were found *only* in that one cell type
 - Most cell types showed **slightly higher average enhancer activity** for CS gene-linked enhancers compared to non-CS gene-linked enhancers (except in aCM and FB cell types)
 - No clear trend was found for average contact frequency or average TSS distance between CS and non-CS gene-linked enhancers
 
-When they repeated the gene expression prediction specifically restricted to only CS genes, overall prediction accuracy dropped somewhat (which makes sense — cell-type-specific expression patterns are inherently harder to predict than average expression levels), but gABC still consistently outperformed plain ABC even in this harder, CS-genes-only setting.
+When they repeated the gene expression prediction specifically restricted to only CS genes, overall prediction accuracy dropped somewhat (which makes sense, cell-type-specific expression patterns are inherently harder to predict than average expression levels), but gABC still consistently outperformed plain ABC even in this harder, CS-genes-only setting.
 
 ---
 
@@ -348,4 +348,4 @@ Since the whole point of extending ABC to single-cell data is practicality at sc
 
 ## 13. Summary
 
-The original ABC model scored enhancer-gene pairs using (enhancer activity) × (contact frequency), normalized per gene. The gABC model makes two changes: first, it divides an enhancer's activity proportionally across every gene it's near (weighted by relative contact frequency to each), so a promiscuous enhancer near many genes no longer gets to "double count" its full activity for each one; second, it sums contact information across *every* annotated transcription start site of a gene instead of arbitrarily picking just one. These two changes, especially the TSS fix, produced a substantial and statistically significant average improvement of about 0.107 AUPRC points over three independent CRISPR-validated benchmark datasets, beat a large sequence-based deep learning model (Enformer), recovered more real eQTL-gene links from GTEx data, and — when combined with a companion tool (STARE) that summarizes transcription factor binding affinities per gene — produced better gene expression prediction models than either the original ABC score or a competing co-accessibility-based method, when applied to real single-cell heart tissue data. A key practical side-finding was that using just one chromatin accessibility assay (DNase-seq or ATAC-seq) instead of the two required by the original method gives nearly identical accuracy, which is what makes gABC realistically usable on single-cell data in the first place (since measuring two separate modalities in the same individual cell is very difficult with current technology).
+The original ABC model scored enhancer-gene pairs using (enhancer activity) × (contact frequency), normalized per gene. The gABC model makes two changes: first, it divides an enhancer's activity proportionally across every gene it's near (weighted by relative contact frequency to each), so a promiscuous enhancer near many genes no longer gets to "double count" its full activity for each one; second, it sums contact information across *every* annotated transcription start site of a gene instead of arbitrarily picking just one. These two changes, especially the TSS fix, produced a substantial and statistically significant average improvement of about 0.107 AUPRC points over three independent CRISPR-validated benchmark datasets, beat a large sequence-based deep learning model (Enformer), recovered more real eQTL-gene links from GTEx data, and when combined with a companion tool (STARE) that summarizes transcription factor binding affinities per gene, produced better gene expression prediction models than either the original ABC score or a competing co-accessibility-based method, when applied to real single-cell heart tissue data. A key practical side-finding was that using just one chromatin accessibility assay (DNase-seq or ATAC-seq) instead of the two required by the original method gives nearly identical accuracy, which is what makes gABC realistically usable on single-cell data in the first place (since measuring two separate modalities in the same individual cell is very difficult with current technology).
