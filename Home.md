@@ -11,12 +11,6 @@ I’ll add Markdown tutorials, notes, and cheat sheets as I go.
 - Build a personal reference I can come back to later.
 - Start simple and grow over time.
 
-## Structure
-
-- `README.md` – This file.
-- `PBS-HPC-cheatsheet.md` – PBS / HPC / Linux cheat sheet.
-- Future notes will be added as more `.md` files in the root (or in a `notes/` or `tutorials/` folder later).
-
 ## License
 
-This is a personal learning repo. I’m happy for others to use it as long as you find anything useful in this.
+This is a personal learning wiki. I’m happy for others to use it as long as you find anything useful in this.
