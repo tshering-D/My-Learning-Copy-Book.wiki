@@ -360,7 +360,7 @@ Only scale up after the pilot succeeds. Use a separate output directory and file
 #PBS -l select=1:ncpus=12:mem=48gb
 #PBS -l walltime=140:00:00
 #PBS -j oe
-#PBS -o /working/lab_tracyo/tsheringD/graphld/runs/ecac2018_date190826/pbs.log
+#PBS -o /working/lab_lab_(directory)/graphld/runs/ecac2018_date190826/pbs.log
 
 set -euo pipefail
 
