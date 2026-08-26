@@ -355,6 +355,87 @@ pbs.log
 Only scale up after the pilot succeeds. Use a separate output directory and file for each chromosome. Use a PBS array or one submitted job per chromosome according to local scheduler policy.
 
 ```bash
+#!/bin/bash
+#PBS -N graphreml_ecac
+#PBS -l select=1:ncpus=12:mem=48gb
+#PBS -l walltime=140:00:00
+#PBS -j oe
+#PBS -o /working/lab_tracyo/tsheringD/graphld/runs/ecac2018_date190826/pbs.log
+
+set -euo pipefail
+
+PROJECT_DIR="/working/lab_(directory)/graphld"
+RUN_DIR="/working/lab_(directory)/graphld/runs/ecac2018_date190826"
+SUMSTATS="/working/lab_(directory)/graphld/ecac2018_eur_graphld.sumstats"
+
+cd "$PROJECT_DIR"
+module load suitesparse/7.11.0
+mkdir -p "$RUN_DIR"
+
+if [[ ! -s "$SUMSTATS" ]]; then
+    echo "ERROR: summary-statistics file not found: $SUMSTATS" >&2
+    exit 1
+fi
+
+if [[ ! -s "$PROJECT_DIR/data/ldgms/metadata.csv" ]]; then
+    echo "ERROR: metadata file not found" >&2
+    exit 1
+fi
+
+if ! ls "$PROJECT_DIR"/data/annot/baselineLD.*.annot >/dev/null 2>&1; then
+    echo "ERROR: baselineLD annotation files not found" >&2
+    exit 1
+fi
+
+if ! ls "$PROJECT_DIR"/data/ldgms/1kg_chr*_*.EUR.edgelist >/dev/null 2>&1; then
+    echo "ERROR: no *.EUR.edgelist files found in data/ldgms" >&2
+    exit 1
+fi
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo "ERROR: uv is not available in PBS" >&2
+    exit 1
+fi
+
+OUTPUT="$RUN_DIR/ecac2018.tsv"
+SCORES="$RUN_DIR/ecac2018_scores.h5"
+if [[ -e "$OUTPUT" ]]; then
+    echo "ERROR: output already exists: $OUTPUT" >&2
+    exit 1
+fi
+
+
+echo "Host: $(hostname)"
+echo "Start time: $(date)"
+echo "Summary statistics: $SUMSTATS"
+echo "Annotation directory: $PROJECT_DIR/data/annot"
+echo "Population: EUR"
+echo "Run: all chromosomes"
+echo "Output: $OUTPUT"
+echo "Score-test derivatives: $SCORES"
+uv --version
+module list 2>&1
+
+uv run graphld reml \
+    "$SUMSTATS" \
+    "$OUTPUT" \
+    --annot-dir data/annot \
+    --metadata data/ldgms/metadata.csv \
+    --population EUR \
+    --num-processes 12 \
+    --name ecac2018 \
+    --score-test-filename "$SCORES" \
+    --verbose \
+    > "$RUN_DIR/graphreml.out" \
+    2> "$RUN_DIR/graphreml.err"
+
+echo "End time: $(date)"
+echo "GraphREML completed successfully."
+done
+```
+
+
+```bash
 for chr in $(seq 1 22); do
     mkdir -p "$RESULTS_DIR/chr${chr}"
 done
